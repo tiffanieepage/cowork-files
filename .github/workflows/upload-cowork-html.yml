@@ -1,0 +1,25 @@
+name: Weekly Cowork HTML Upload
+
+on:
+  schedule:
+    - cron: '0 8 * * 1'  # Runs every Monday at 8am
+  workflow_dispatch:       # Lets you also run it manually
+
+jobs:
+  upload-html:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v3
+
+      - name: Copy Cowork file into repo
+        run: cp "${{ secrets.COWORK_FILE_PATH }}" ./cowork-output.html
+
+      - name: Commit and push file to GitHub
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add cowork-output.html
+          git diff --cached --quiet || git commit -m "Weekly update - $(date +'%Y-%m-%d')"
+          git push
+```
